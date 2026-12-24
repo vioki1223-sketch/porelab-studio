@@ -1,6 +1,6 @@
 // PoreLab 7.0 Mobile · 构建期自动灌注版本哈希 + 核心资产预缓存 Service Worker
-const CACHE_NAME = "porelab-studio-v7-01017864fe";
-const PRECACHE_URLS = ["./","./index.html","./manifest.webmanifest","./assets/apple-touch-icon.png","./assets/index-BHW-TFSq.js","./assets/index-BNLiTsWE.css","./assets/studio_emblem.webp","./assets/tool_icons.webp","./assets/tools_atlas.webp","./assets/clay/zone_nose_tip.webp","./assets/clay/zone_nose_wing.webp","./assets/clay/zone_t_zone.webp","./assets/clay/zone_chin.webp","./assets/clay/zone_back.webp","./assets/portraits/client_programmer.webp","./assets/portraits/client_hotpot.webp","./assets/portraits/client_bride.webp","./assets/portraits/client_professor.webp","./assets/portraits/client_star.webp","./assets/portraits/client_curator.webp","./assets/portraits/client_asmr.webp","./assets/portraits/client_photographer.webp"];
+const CACHE_NAME = "porelab-studio-v7-248db2f0f4";
+const PRECACHE_URLS = ["./","./index.html","./manifest.webmanifest","./assets/apple-touch-icon.png","./assets/index-BK5oIp1n.js","./assets/index-DJSpYK7N.css","./assets/studio_emblem.webp","./assets/tool_icons.webp","./assets/tools_atlas.webp","./assets/clay/zone_nose_tip.webp","./assets/clay/zone_nose_wing.webp","./assets/clay/zone_t_zone.webp","./assets/clay/zone_chin.webp","./assets/clay/zone_back.webp","./assets/portraits/client_programmer.webp","./assets/portraits/client_hotpot.webp","./assets/portraits/client_bride.webp","./assets/portraits/client_professor.webp","./assets/portraits/client_star.webp","./assets/portraits/client_curator.webp","./assets/portraits/client_asmr.webp","./assets/portraits/client_photographer.webp"];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
