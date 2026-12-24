@@ -1,295 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-	<meta name="apple-mobile-web-app-capable" content="yes">
-	<meta name="mobile-web-app-capable" content="yes">
-	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-	<meta name="apple-mobile-web-app-title" content="PoreLab 5.0">
-	<meta name="theme-color" content="#f6f0e6">
-	<title>PoreLab 5.0 · 净颜微距工坊</title>
-	<style>
-		html, body {
-			margin: 0;
-			padding: 0;
-			border: 0;
-			width: 100%;
-			height: 100%;
-			overflow: hidden;
-			position: fixed;
-			inset: 0;
-			background: #f6f0e6;
-			color: #35271f;
-			font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
-			touch-action: none;
-			overscroll-behavior: none;
-			-webkit-user-select: none;
-			user-select: none;
-			-webkit-touch-callout: none;
-			-webkit-tap-highlight-color: transparent;
-		}
-		#canvas {
-			display: block;
-			width: 100vw;
-			height: 100dvh;
-			touch-action: none;
-			outline: none;
-		}
-		#status {
-			position: fixed;
-			inset: 0;
-			z-index: 20;
-			background: radial-gradient(circle at 50% 38%, #fffaf2 0%, #f3e6d4 65%, #e8d5bd 100%);
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			align-items: center;
-			padding: 24px;
-			box-sizing: border-box;
-			transition: opacity 0.35s ease;
-		}
-		#status.hidden {
-			opacity: 0;
-			pointer-events: none;
-		}
-		.card {
-			width: min(420px, 90vw);
-			background: rgba(255, 251, 244, 0.96);
-			border: 2px solid #d7ba93;
-			border-radius: 22px;
-			box-shadow: 0 14px 36px rgba(68, 44, 24, 0.14);
-			padding: 26px 24px 22px;
-			text-align: center;
-			box-sizing: border-box;
-		}
-		.badge {
-			display: inline-block;
-			background: #e3f6f1;
-			color: #137869;
-			border: 1px solid #1c9a87;
-			border-radius: 999px;
-			font-size: 12px;
-			font-weight: 700;
-			padding: 3px 12px;
-			margin-bottom: 10px;
-		}
-		.title {
-			font-size: 24px;
-			font-weight: 800;
-			color: #35271f;
-			margin: 0 0 6px;
-			letter-spacing: 0.5px;
-		}
-		.sub {
-			font-size: 13px;
-			color: #6f5748;
-			margin: 0 0 18px;
-			line-height: 1.5;
-		}
-		.prog-wrap {
-			width: 100%;
-			height: 10px;
-			background: #eadbc7;
-			border-radius: 999px;
-			overflow: hidden;
-			margin-bottom: 10px;
-		}
-		.prog-fill {
-			width: 4%;
-			height: 100%;
-			background: linear-gradient(90deg, #1c9a87, #2bb69f);
-			border-radius: 999px;
-			transition: width 0.14s ease;
-		}
-		.prog-text {
-			font-size: 12px;
-			color: #6f5748;
-			font-weight: 600;
-		}
-		#btn-enter {
-			display: none;
-			width: 100%;
-			margin-top: 8px;
-			padding: 13px 18px;
-			font-size: 16px;
-			font-weight: 800;
-			color: #fff;
-			background: linear-gradient(180deg, #1fa691, #137869);
-			border: 2px solid #0f6256;
-			border-radius: 14px;
-			box-shadow: 0 6px 16px rgba(19, 120, 105, 0.28);
-			cursor: pointer;
-			-webkit-appearance: none;
-		}
-		#btn-enter:active {
-			transform: scale(0.97);
-		}
-		.ios-tip {
-			margin-top: 12px;
-			font-size: 11px;
-			color: #8c705e;
-			line-height: 1.45;
-		}
-		#status-notice {
-			display: none;
-			margin-top: 14px;
-			background: #fff2f0;
-			border: 1px solid #d9534f;
-			border-radius: 12px;
-			color: #8a1f1d;
-			padding: 10px 12px;
-			font-size: 13px;
-			line-height: 1.45;
-			word-break: break-word;
-		}
-		#rotate-hint {
-			display: none;
-			position: fixed;
-			top: max(10px, env(safe-area-inset-top));
-			left: 50%;
-			transform: translateX(-50%);
-			z-index: 15;
-			background: rgba(53, 39, 31, 0.86);
-			color: #fff8ee;
-			border: 1px solid #d99a1e;
-			border-radius: 999px;
-			padding: 7px 15px;
-			font-size: 12px;
-			font-weight: 700;
-			white-space: nowrap;
-			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-		}
-	</style>
-	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="毛孔工坊" />
+    <meta name="theme-color" content="#f5ede3" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./assets/apple-touch-icon.png" />
+    <title>毛孔工坊 · PoreLab 5.0</title>
+    <script type="module" crossorigin src="./assets/index-BHF4loxC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DsBYRxhA.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="stage-canvas"></canvas>
+      <div id="hud-root"></div>
+      <div id="float-layer" aria-hidden="true"></div>
+      <div id="toast-banner" role="status" aria-live="polite"></div>
+      <div id="seal-toast" aria-hidden="true"></div>
+      <div id="modal-backdrop" class="modal-backdrop" hidden></div>
 
-</head>
-<body>
-	<canvas id="canvas">您的浏览器不支持 WebGL2 Canvas，请使用 Safari 或 Chrome 最新版打开。</canvas>
-	<noscript>请启用 JavaScript 以运行 PoreLab 5.0。</noscript>
+      <div id="splash-gate" class="splash-gate">
+        <div class="splash-card">
+          <div class="splash-emblem-wrap">
+            <img
+              class="splash-emblem"
+              src="./assets/apple-touch-icon.png"
+              alt="毛孔工坊"
+              width="84"
+              height="84"
+            />
+          </div>
+          <h1 class="splash-title">毛孔工坊</h1>
+          <p class="splash-sub">PoreLab 5.0 · 日系软陶 ASMR 匠心版</p>
 
-	<div id="rotate-hint" role="button">📱 建议横屏握持体验最佳（点此收起）</div>
+          <div class="splash-progress-track">
+            <div id="splash-bar-fill" class="splash-progress-fill"></div>
+          </div>
+          <p id="splash-status" class="splash-status">正在铺开温润软陶肌理...</p>
 
-	<div id="status">
-		<div class="card">
-			<div class="badge">PoreLab 5.0 · iOS / Web 便携版</div>
-			<h1 class="title">净颜微距工坊</h1>
-			<p class="sub">日系软陶微距 ASMR 解压增量游戏<br>6 把 3D 器械 · 20 位预约客 · 显性皮层剥离</p>
-			<div id="prog-block">
-				<div class="prog-wrap"><div id="prog-fill" class="prog-fill"></div></div>
-				<div id="prog-text" class="prog-text">正在载入 3D 器械与爵士原声...</div>
-			</div>
-			<button id="btn-enter" type="button">✨ 点击进入工坊 · 开启音效</button>
-			<div class="ios-tip">iPhone 建议横屏并关闭静音键 · 可点 Safari「分享 → 添加到主屏幕」全屏畅玩<br>触屏操作已启用防手指遮挡精准上移引导</div>
-			<div id="status-notice"></div>
-		</div>
-	</div>
+          <button id="splash-start-btn" type="button" class="splash-start-btn" disabled>
+            正在准备工坊...
+          </button>
 
-	<script src="index.js"></script>
-	<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13425520,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const progBlock = document.getElementById('prog-block');
-	const progFill = document.getElementById('prog-fill');
-	const progText = document.getElementById('prog-text');
-	const btnEnter = document.getElementById('btn-enter');
-	const statusNotice = document.getElementById('status-notice');
-	const rotateHint = document.getElementById('rotate-hint');
-	let rotateDismissed = false;
-
-	const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-	const isMobileTouch = isIOS || ('ontouchstart' in window && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 920);
-
-	// 阻止 iOS Safari 双指缩放与下拉回弹
-	document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
-	document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
-
-	function updateRotateHint() {
-		if (rotateDismissed) {
-			rotateHint.style.display = 'none';
-			return;
-		}
-		const portraitPhone = window.innerHeight > window.innerWidth && window.innerWidth < 820;
-		rotateHint.style.display = (isMobileTouch && portraitPhone) ? 'block' : 'none';
-	}
-	rotateHint.addEventListener('click', function () {
-		rotateDismissed = true;
-		rotateHint.style.display = 'none';
-	});
-	window.addEventListener('resize', updateRotateHint);
-	window.addEventListener('orientationchange', updateRotateHint);
-
-	function showError(err) {
-		console.error(err);
-		progBlock.style.display = 'none';
-		btnEnter.style.display = 'none';
-		statusNotice.style.display = 'block';
-		statusNotice.textContent = (err instanceof Error ? err.message : String(err || '加载失败，请刷新重试'));
-	}
-
-	function unlockIOSAudio() {
-		try {
-			const AC = window.AudioContext || window.webkitAudioContext;
-			if (AC) {
-				const ctx = new AC();
-				if (ctx.state === 'suspended') {
-					ctx.resume();
-				}
-				const buf = ctx.createBuffer(1, 1, 22050);
-				const src = ctx.createBufferSource();
-				src.buffer = buf;
-				src.connect(ctx.destination);
-				src.start(0);
-			}
-		} catch (_) {}
-	}
-
-	function hideSplash() {
-		statusOverlay.classList.add('hidden');
-		setTimeout(function () {
-			if (statusOverlay && statusOverlay.parentNode) {
-				statusOverlay.parentNode.removeChild(statusOverlay);
-			}
-		}, 380);
-		updateRotateHint();
-	}
-
-	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
-	if (missing.length !== 0) {
-		showError('当前浏览器缺少运行所需特性：' + missing.join(', ') + '（请使用 iOS 15+ Safari 或新版 Chrome）');
-		return;
-	}
-
-	// 直接通过官方 engine.startGame 载入并初始化；移动端载入完毕后展示一键开诊浮层，确保 iOS Safari 在首次用户点击时 100% 解锁全部 ASMR 音轨！
-	engine.startGame({
-		onProgress: function (current, total) {
-			if (total > 0) {
-				const pct = Math.min(99, Math.max(4, Math.round((current / total) * 100)));
-				progFill.style.width = pct + '%';
-				progText.textContent = '正在载入 3D 器械与爵士原声... ' + pct + '%';
-			}
-		}
-	}).then(function () {
-		progFill.style.width = '100%';
-		if (isMobileTouch) {
-			progText.textContent = '载入完成！轻点下方按钮立即开诊';
-			btnEnter.style.display = 'block';
-			btnEnter.addEventListener('click', function () {
-				unlockIOSAudio();
-				hideSplash();
-			}, { once: true });
-		} else {
-			hideSplash();
-		}
-	}, showError);
-}());
-	</script>
-</body>
+          <p class="splash-tip">
+            单指贴肤慢按拉拔 · 双指捏合微距放大<br />
+            iPhone 如无声音请检查机身左侧静音拨片
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
 </html>
-
