@@ -1,460 +1,295 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>PoreLab 净颜工坊 · Steam Edition</title>
-  <link rel="stylesheet" href="./styles.css" />
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="PoreLab 5.0">
+	<meta name="theme-color" content="#f6f0e6">
+	<title>PoreLab 5.0 · 净颜微距工坊</title>
+	<style>
+		html, body {
+			margin: 0;
+			padding: 0;
+			border: 0;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			position: fixed;
+			inset: 0;
+			background: #f6f0e6;
+			color: #35271f;
+			font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+			touch-action: none;
+			overscroll-behavior: none;
+			-webkit-user-select: none;
+			user-select: none;
+			-webkit-touch-callout: none;
+			-webkit-tap-highlight-color: transparent;
+		}
+		#canvas {
+			display: block;
+			width: 100vw;
+			height: 100dvh;
+			touch-action: none;
+			outline: none;
+		}
+		#status {
+			position: fixed;
+			inset: 0;
+			z-index: 20;
+			background: radial-gradient(circle at 50% 38%, #fffaf2 0%, #f3e6d4 65%, #e8d5bd 100%);
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			padding: 24px;
+			box-sizing: border-box;
+			transition: opacity 0.35s ease;
+		}
+		#status.hidden {
+			opacity: 0;
+			pointer-events: none;
+		}
+		.card {
+			width: min(420px, 90vw);
+			background: rgba(255, 251, 244, 0.96);
+			border: 2px solid #d7ba93;
+			border-radius: 22px;
+			box-shadow: 0 14px 36px rgba(68, 44, 24, 0.14);
+			padding: 26px 24px 22px;
+			text-align: center;
+			box-sizing: border-box;
+		}
+		.badge {
+			display: inline-block;
+			background: #e3f6f1;
+			color: #137869;
+			border: 1px solid #1c9a87;
+			border-radius: 999px;
+			font-size: 12px;
+			font-weight: 700;
+			padding: 3px 12px;
+			margin-bottom: 10px;
+		}
+		.title {
+			font-size: 24px;
+			font-weight: 800;
+			color: #35271f;
+			margin: 0 0 6px;
+			letter-spacing: 0.5px;
+		}
+		.sub {
+			font-size: 13px;
+			color: #6f5748;
+			margin: 0 0 18px;
+			line-height: 1.5;
+		}
+		.prog-wrap {
+			width: 100%;
+			height: 10px;
+			background: #eadbc7;
+			border-radius: 999px;
+			overflow: hidden;
+			margin-bottom: 10px;
+		}
+		.prog-fill {
+			width: 4%;
+			height: 100%;
+			background: linear-gradient(90deg, #1c9a87, #2bb69f);
+			border-radius: 999px;
+			transition: width 0.14s ease;
+		}
+		.prog-text {
+			font-size: 12px;
+			color: #6f5748;
+			font-weight: 600;
+		}
+		#btn-enter {
+			display: none;
+			width: 100%;
+			margin-top: 8px;
+			padding: 13px 18px;
+			font-size: 16px;
+			font-weight: 800;
+			color: #fff;
+			background: linear-gradient(180deg, #1fa691, #137869);
+			border: 2px solid #0f6256;
+			border-radius: 14px;
+			box-shadow: 0 6px 16px rgba(19, 120, 105, 0.28);
+			cursor: pointer;
+			-webkit-appearance: none;
+		}
+		#btn-enter:active {
+			transform: scale(0.97);
+		}
+		.ios-tip {
+			margin-top: 12px;
+			font-size: 11px;
+			color: #8c705e;
+			line-height: 1.45;
+		}
+		#status-notice {
+			display: none;
+			margin-top: 14px;
+			background: #fff2f0;
+			border: 1px solid #d9534f;
+			border-radius: 12px;
+			color: #8a1f1d;
+			padding: 10px 12px;
+			font-size: 13px;
+			line-height: 1.45;
+			word-break: break-word;
+		}
+		#rotate-hint {
+			display: none;
+			position: fixed;
+			top: max(10px, env(safe-area-inset-top));
+			left: 50%;
+			transform: translateX(-50%);
+			z-index: 15;
+			background: rgba(53, 39, 31, 0.86);
+			color: #fff8ee;
+			border: 1px solid #d99a1e;
+			border-radius: 999px;
+			padding: 7px 15px;
+			font-size: 12px;
+			font-weight: 700;
+			white-space: nowrap;
+			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+		}
+	</style>
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
 </head>
 <body>
-  <div class="studio-shell">
-    <!-- 顶部黄铜吊灯状态条 -->
-    <header class="studio-topbar">
-      <div class="brand-wrap">
-        <span class="brand-emblem" id="ui-brand-emblem" aria-hidden="true"></span>
-        <span class="brand-name" data-i18n="brand">PoreLab 净颜工坊</span>
-        <span class="demo-pill hidden" id="ui-demo-badge" data-i18n="demoBadge">新品节试玩版</span>
-        <span class="speedrun-pill hidden" id="ui-speedrun-clock">00:00</span>
-      </div>
+	<canvas id="canvas">您的浏览器不支持 WebGL2 Canvas，请使用 Safari 或 Chrome 最新版打开。</canvas>
+	<noscript>请启用 JavaScript 以运行 PoreLab 5.0。</noscript>
 
-      <div class="metrics-strip">
-        <div class="metric-pill">
-          <span class="m-label" data-i18n="essence">清爽精华</span>
-          <strong class="m-val accent" id="ui-essence">0</strong>
-        </div>
-        <div class="metric-pill">
-          <span class="m-label" data-i18n="autoRate">机械净肤</span>
-          <strong class="m-val" id="ui-eps">0 / 秒</strong>
-        </div>
-        <div class="metric-pill">
-          <span class="m-label" data-i18n="cores">黄金角栓核</span>
-          <strong class="m-val gold" id="ui-boss-cores">0</strong>
-        </div>
-        <div class="metric-pill hide-md">
-          <span class="m-label" data-i18n="stardust">焕肤星尘</span>
-          <strong class="m-val gold" id="ui-stardust">0</strong>
-        </div>
-        <div class="metric-pill hide-md">
-          <span class="m-label" data-i18n="pulled">累计拔出</span>
-          <strong class="m-val" id="ui-total-pulled">0 颗</strong>
-        </div>
-      </div>
+	<div id="rotate-hint" role="button">📱 建议横屏握持体验最佳（点此收起）</div>
 
-      <div class="topbar-controls">
-        <button type="button" class="mode-pill-btn" id="btn-visual-mode" title="切换视觉模式（快捷键 V）：软陶微距 / 柔光护眼 / 甜点糖豆">
-          <span class="btn-svg-slot" data-icon="optics"></span>
-          <span id="ui-visual-mode-label">软陶微距</span>
-        </button>
-        <button type="button" class="icon-btn" id="btn-mute" title="静音 / 恢复声音" aria-label="开关声音">
-          <span id="ui-mute-icon" class="btn-svg-slot" data-icon="sound_on"></span>
-        </button>
-        <button type="button" class="icon-btn" id="btn-settings" title="混音台、5 语切换与存档设置" aria-label="设置">
-          <span class="btn-svg-slot" data-icon="settings"></span>
-        </button>
-      </div>
-    </header>
+	<div id="status">
+		<div class="card">
+			<div class="badge">PoreLab 5.0 · iOS / Web 便携版</div>
+			<h1 class="title">净颜微距工坊</h1>
+			<p class="sub">日系软陶微距 ASMR 解压增量游戏<br>6 把 3D 器械 · 20 位预约客 · 显性皮层剥离</p>
+			<div id="prog-block">
+				<div class="prog-wrap"><div id="prog-fill" class="prog-fill"></div></div>
+				<div id="prog-text" class="prog-text">正在载入 3D 器械与爵士原声...</div>
+			</div>
+			<button id="btn-enter" type="button">✨ 点击进入工坊 · 开启音效</button>
+			<div class="ios-tip">iPhone 建议横屏并关闭静音键 · 可点 Safari「分享 → 添加到主屏幕」全屏畅玩<br>触屏操作已启用防手指遮挡精准上移引导</div>
+			<div id="status-notice"></div>
+		</div>
+	</div>
 
-    <!-- 多标签只读提示条 -->
-    <div class="sync-banner hidden" id="ui-sync-banner">
-      <span>检测到另一标签页正在运行，已暂停本页自动写入。</span>
-      <button type="button" class="mini-btn primary" id="btn-takeover-tab">接管本页继续玩</button>
-    </div>
+	<script src="index.js"></script>
+	<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13425520,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
 
-    <!-- 空间化微缩诊所主工作台（严格锁定 100dvh 零纵向溢出！） -->
-    <main class="workbench">
-      <!-- 左侧边桌：温润拍立得病历顾客卡 + 热敷蒸笼 + 竹炭鼻贴盒 + 首领急诊 -->
-      <aside class="desk-left">
-        <!-- 温润奶油拍立得风立绘顾客病历卡（解决亮底 3D 手办与暗绿桌面的材质割裂！） -->
-        <section class="desk-card client-card" id="ui-client-card">
-          <div class="brass-clip" aria-hidden="true"></div>
-          <div class="client-top">
-            <div class="client-avatar-wrap" id="ui-client-avatar-wrap">
-              <img id="ui-client-portrait" src="./assets/portraits/client_programmer.jpg" alt="急诊顾客立绘" />
-              <span class="client-mood-dot calm" id="ui-client-mood" title="顾客护理状态"></span>
-            </div>
-            <div class="client-meta">
-              <div class="client-name-row">
-                <strong id="ui-order-client">熬夜赶 DDL 的阿泽</strong>
-                <button type="button" class="tiny-btn" id="btn-skip-order" title="换一位急诊顾客">换客</button>
-              </div>
-              <span class="client-trait-tag" id="ui-order-trait">熬夜出油肌 · 刷新 +25%</span>
-              <div class="client-reward-line" id="ui-order-reward">赏金 +1 黄金角栓核</div>
-            </div>
-          </div>
-          <p class="client-quote" id="ui-order-quote">「连熬三夜修 Bug，鼻头小芝麻快藏不住啦！」</p>
-          <div class="client-progress-box">
-            <div class="client-progress-head">
-              <span id="ui-order-label">拔出 8 颗角栓</span>
-              <strong id="ui-order-progress">0 / 8</strong>
-            </div>
-            <div class="mini-track">
-              <div class="mini-fill" id="ui-order-bar" style="width:0%"></div>
-            </div>
-          </div>
-        </section>
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const progBlock = document.getElementById('prog-block');
+	const progFill = document.getElementById('prog-fill');
+	const progText = document.getElementById('prog-text');
+	const btnEnter = document.getElementById('btn-enter');
+	const statusNotice = document.getElementById('status-notice');
+	const rotateHint = document.getElementById('rotate-hint');
+	let rotateDismissed = false;
 
-        <!-- 实体技能道具盒：热敷毛巾蒸笼 + 竹炭鼻贴盒 + 镇区首领急诊 -->
-        <section class="desk-card skills-card">
-          <div class="skill-prop">
-            <div class="skill-prop-head">
-              <span class="prop-name"><span class="btn-svg-slot" data-icon="steam"></span> 热敷蒸汽 <kbd>Space</kbd></span>
-              <span class="prop-status" id="ui-steam-status">就绪</span>
-            </div>
-            <button type="button" class="action-btn secondary full-width" id="btn-steam-burst">热敷软化催熟</button>
-          </div>
+	const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	const isMobileTouch = isIOS || ('ontouchstart' in window && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 920);
 
-          <div class="skill-prop">
-            <div class="skill-prop-head">
-              <span class="prop-name" id="ui-strip-label"><span class="btn-svg-slot" data-icon="strip"></span> 竹炭鼻贴 <kbd>Q</kbd></span>
-              <span class="prop-status" id="ui-strip-pct">0%</span>
-            </div>
-            <div class="mini-track">
-              <div class="mini-fill teal" id="ui-strip-bar" style="width:0%"></div>
-            </div>
-            <button type="button" class="action-btn primary full-width" id="btn-charcoal-strip" disabled>星图南枝解锁</button>
-          </div>
+	// 阻止 iOS Safari 双指缩放与下拉回弹
+	document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+	document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
 
-          <div class="skill-prop boss-prop">
-            <div class="skill-prop-head">
-              <span class="prop-name"><span class="btn-svg-slot" data-icon="crown"></span> 镇区首领 <kbd>E</kbd></span>
-              <span class="prop-status gold" id="ui-boss-charge-text">0 / 15</span>
-            </div>
-            <div class="mini-track">
-              <div class="mini-fill gold" id="ui-boss-bar" style="width:0%"></div>
-            </div>
-            <div class="boss-mech-caption" id="ui-boss-mech-name">草莓老祖 · 三段呼吸节奏</div>
-            <button type="button" class="action-btn boss-btn full-width" id="btn-summon-boss" disabled>充能中 0/15</button>
-          </div>
+	function updateRotateHint() {
+		if (rotateDismissed) {
+			rotateHint.style.display = 'none';
+			return;
+		}
+		const portraitPhone = window.innerHeight > window.innerWidth && window.innerWidth < 820;
+		rotateHint.style.display = (isMobileTouch && portraitPhone) ? 'block' : 'none';
+	}
+	rotateHint.addEventListener('click', function () {
+		rotateDismissed = true;
+		rotateHint.style.display = 'none';
+	});
+	window.addEventListener('resize', updateRotateHint);
+	window.addEventListener('orientationchange', updateRotateHint);
 
-          <div class="clinic-telemetry-box">
-            <div class="telemetry-cell">
-              <span>本轮净肤波次</span>
-              <strong class="accent" id="ui-wave-stat">第 1 轮 · 0%</strong>
-            </div>
-            <div class="telemetry-cell">
-              <span>最长单根纪录</span>
-              <strong class="gold" id="ui-max-len">0.0 mm</strong>
-            </div>
-            <div class="telemetry-cell">
-              <span>整根完美率</span>
-              <strong id="ui-perfect-rate">100%</strong>
-            </div>
-            <div class="telemetry-cell">
-              <span>最高连拔纪录</span>
-              <strong id="ui-max-combo">0 连</strong>
-            </div>
-          </div>
-        </section>
-      </aside>
+	function showError(err) {
+		console.error(err);
+		progBlock.style.display = 'none';
+		btnEnter.style.display = 'none';
+		statusNotice.style.display = 'block';
+		statusNotice.textContent = (err instanceof Error ? err.message : String(err || '加载失败，请刷新重试'));
+	}
 
-      <!-- 正中央核心舞台：黄铜无影微距灯台 + 底部拉丝金属实体器械托盘 -->
-      <section class="desk-center">
-        <div class="lens-stage" id="lens-frame">
-          <div class="lens-canvas-stack">
-            <canvas id="skin-gl-canvas" aria-hidden="true"></canvas>
-            <canvas id="pore-canvas" aria-label="微距软陶弹性皮肤交互灯台"></canvas>
-          </div>
+	function unlockIOSAudio() {
+		try {
+			const AC = window.AudioContext || window.webkitAudioContext;
+			if (AC) {
+				const ctx = new AC();
+				if (ctx.state === 'suspended') {
+					ctx.resume();
+				}
+				const buf = ctx.createBuffer(1, 1, 22050);
+				const src = ctx.createBufferSource();
+				src.buffer = buf;
+				src.connect(ctx.destination);
+				src.start(0);
+			}
+		} catch (_) {}
+	}
 
-          <!-- 浮动连击 / FEVER 狂热提示 -->
-          <div class="combo-overlay" id="ui-combo-overlay" aria-live="polite">
-            <div class="combo-row">
-              <span class="combo-count" id="ui-combo-count">x1</span>
-              <span class="combo-text" id="ui-combo-label">连拔</span>
-            </div>
-            <div class="combo-timer-track">
-              <div class="combo-timer-fill" id="ui-combo-bar"></div>
-            </div>
-          </div>
+	function hideSplash() {
+		statusOverlay.classList.add('hidden');
+		setTimeout(function () {
+			if (statusOverlay && statusOverlay.parentNode) {
+				statusOverlay.parentNode.removeChild(statusOverlay);
+			}
+		}, 380);
+		updateRotateHint();
+	}
 
-          <!-- 鼻贴撕拉浮条 -->
-          <div class="strip-guide hidden" id="ui-strip-guide">
-            <span>按住白色掀角向左拖撕，亲手拔起黑头森林</span>
-            <div class="strip-guide-actions">
-              <button type="button" class="mini-btn primary" id="btn-strip-quick">一键快撕</button>
-              <button type="button" class="mini-btn" id="btn-strip-cancel">收起退能</button>
-            </div>
-          </div>
-        </div>
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		showError('当前浏览器缺少运行所需特性：' + missing.join(', ') + '（请使用 iOS 15+ Safari 或新版 Chrome）');
+		return;
+	}
 
-        <!-- 底部医用拉丝金属凹槽器械托盘（快捷键 1–6） -->
-        <div class="tool-tray-wrap">
-          <div class="tool-tray-hint" id="ui-tool-hint">按住顶松 → 顺势轻拽零断根暴击！</div>
-          <div class="tool-rack" id="ui-tool-rack" aria-label="物理清理器械托盘"></div>
-        </div>
-      </section>
-
-      <!-- 右侧边桌：三大实体工坊入口（迷雾星图卷轴 + 薄荷液玻璃标本瓶 + 5 部位软陶快捷夹） -->
-      <aside class="desk-right">
-        <!-- 入口 1：全屏迷雾星图科技树 & 流派连携 -->
-        <button type="button" class="desk-portal-btn star-portal" id="btn-open-starmap" title="快捷键 T 打开全屏迷雾研发星图">
-          <div class="portal-head">
-            <span class="portal-icon btn-svg-slot" data-icon="starmap"></span>
-            <strong data-i18n="starMap">研发星图</strong>
-            <kbd>T</kbd>
-            <span class="red-dot hidden" id="ui-starmap-badge">0</span>
-          </div>
-          <div class="portal-sub" id="ui-starmap-sub">点亮迷雾节点 · 实体机械与流派构筑</div>
-          <div class="portal-tags" id="ui-active-synergy-pills"></div>
-        </button>
-
-        <!-- 入口 2：薄荷防腐液物理堆叠玻璃标本收集瓶 & 陈列馆 -->
-        <div class="desk-card bottle-card" id="btn-open-museum" role="button" tabindex="0" title="快捷键 M 进入微距标本陈列馆">
-          <div class="portal-head">
-            <span class="portal-icon btn-svg-slot" data-icon="museum"></span>
-            <strong data-i18n="museum">标本陈列馆</strong>
-            <kbd>M</kbd>
-          </div>
-          <canvas id="specimen-bottle-canvas" class="bottle-canvas" aria-label="近期拔出角栓玻璃收集瓶"></canvas>
-          <div class="bottle-meta" id="ui-museum-sub">星图西枝开启 · 展台羁绊反哺战力</div>
-        </div>
-
-        <!-- 入口 3：5 大软陶部位实景切换夹 + 病历/成就档案 -->
-        <section class="desk-card zones-quick-card">
-          <div class="zones-quick-head">
-            <strong data-i18n="zonesBoss">诊区与首领</strong>
-            <div class="zones-quick-actions">
-              <button type="button" class="tiny-btn" id="btn-open-zones" title="快捷键 Z 查看完整病历与终局总决战">病历 <kbd>Z</kbd></button>
-              <button type="button" class="tiny-btn" id="btn-open-ach" title="快捷键 A 查看 35 项 Steam 成就">成就 <kbd>A</kbd></button>
-            </div>
-          </div>
-          <div class="zones-thumb-list" id="ui-zone-strip"></div>
-        </section>
-      </aside>
-    </main>
-  </div>
-
-  <!-- 顾客完工「暗沉草莓肌 → 水煮蛋肌」前后对比蜕变浮卡 -->
-  <div class="glow-card-overlay hidden" id="ui-glow-card"></div>
-
-  <!-- ==================== 全屏迷雾研发星图科技树 + 流派连携抽屉 ==================== -->
-  <div class="fullscreen-overlay hidden" id="overlay-starmap" role="dialog" aria-modal="true" aria-label="迷雾研发星图科技树">
-    <div class="starmap-topbar">
-      <div class="sm-left">
-        <h2><span class="btn-svg-slot" data-icon="starmap"></span> 净颜研发星图</h2>
-        <div class="sm-tabs">
-          <button type="button" class="sm-tab active" data-starview="tree">迷雾星图</button>
-          <button type="button" class="sm-tab" data-starview="serums">6 流派 & 15 连携</button>
-        </div>
-      </div>
-
-      <div class="sm-currencies">
-        <span>精华 <strong id="sm-essence" class="accent">0</strong></span>
-        <span>角栓核 <strong id="sm-cores" class="gold">0</strong></span>
-        <span>星尘 <strong id="sm-stardust" class="gold">0</strong></span>
-      </div>
-
-      <div class="sm-right">
-        <div class="buymode-group" role="group" aria-label="批量购买">
-          <button type="button" class="bm-btn active" data-buymode="1">x1</button>
-          <button type="button" class="bm-btn" data-buymode="10">x10</button>
-          <button type="button" class="bm-btn" data-buymode="max">Max</button>
-        </div>
-        <button type="button" class="action-btn gold-btn" id="btn-starmap-prestige" disabled>细胞大焕新</button>
-        <button type="button" class="icon-btn" id="btn-starmap-close" aria-label="关闭星图">✕</button>
-      </div>
-    </div>
-
-    <!-- 可拖拽缩放星图画布 -->
-    <div class="starmap-viewport" id="starmap-viewport">
-      <div class="starmap-world" id="starmap-world">
-        <svg class="starmap-links" id="starmap-links" width="1440" height="1360"></svg>
-        <div class="starmap-nodes" id="starmap-nodes"></div>
-      </div>
-
-      <div class="starmap-zoom-tools">
-        <button type="button" class="icon-btn" id="btn-starmap-zoom-in" title="放大">＋</button>
-        <button type="button" class="icon-btn" id="btn-starmap-center" title="居中复位">◎</button>
-        <button type="button" class="icon-btn" id="btn-starmap-zoom-out" title="缩小">－</button>
-      </div>
-
-      <div class="starmap-inspector" id="starmap-inspector"></div>
-    </div>
-
-    <!-- 流派精华 & 双流派化学连携总览 -->
-    <div class="starmap-serums-drawer hidden" id="starmap-serums-drawer"></div>
-  </div>
-
-  <!-- ==================== 微距标本陈列馆（第二循环） ==================== -->
-  <div class="modal-backdrop hidden" id="overlay-museum" role="dialog" aria-modal="true" aria-label="微距标本陈列馆">
-    <div class="modal-sheet wide">
-      <div class="modal-header">
-        <div>
-          <h2><span class="btn-svg-slot" data-icon="museum"></span> 微距标本陈列馆</h2>
-          <p class="modal-sub" id="museum-summary">挑选珍稀、巨型与镇区首领标本摆上展台，触发强力馆藏羁绊套装。</p>
-        </div>
-        <div class="modal-head-actions">
-          <button type="button" class="action-btn primary" id="btn-museum-auto"><span class="btn-svg-slot" data-icon="sparkle"></span> 一键智能策展</button>
-          <button type="button" class="icon-btn" id="btn-museum-close" aria-label="关闭陈列馆">✕</button>
-        </div>
-      </div>
-
-      <div class="museum-locked hidden" id="museum-locked">
-        <p>微距标本陈列馆尚未开张。请按 <kbd>T</kbd> 打开「研发星图」，点亮西枝第一个节点 <strong>「微距标本陈列馆开张」</strong>（仅需 550 精华）。</p>
-      </div>
-
-      <div class="museum-body" id="museum-body">
-        <div class="museum-main">
-          <h3 class="section-cap">发光玻璃展台（点击藏品可撤下）</h3>
-          <div class="pedestal-grid" id="museum-pedestals"></div>
-          <div class="gene-lab-box" id="museum-gene-lab"></div>
-          <h3 class="section-cap">标本馆藏仓库（点击即可上展台）</h3>
-          <div class="vault-grid" id="museum-vault"></div>
-        </div>
-        <aside class="museum-side">
-          <h3 class="section-cap">12 套馆藏羁绊套装</h3>
-          <div class="museum-syn-list" id="museum-synergies"></div>
-        </aside>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 诊区与首领病历夹 ==================== -->
-  <div class="modal-backdrop hidden" id="overlay-zones" role="dialog" aria-modal="true" aria-label="诊区与首领病历夹">
-    <div class="modal-sheet medium">
-      <div class="modal-header">
-        <div>
-          <h2><span class="btn-svg-slot" data-icon="dossier"></span> 诊区与五王首领病历夹</h2>
-          <p class="modal-sub">5 大风格化日系软陶部位 × 5 套完全独立的差异化首领机制</p>
-        </div>
-        <button type="button" class="icon-btn" id="btn-zones-close" aria-label="关闭">✕</button>
-      </div>
-      <div class="modal-scroll" id="zones-dossier-list"></div>
-    </div>
-  </div>
-
-  <!-- ==================== 35 项 Steam 成就与物种图鉴 ==================== -->
-  <div class="modal-backdrop hidden" id="overlay-achievements" role="dialog" aria-modal="true" aria-label="成就与物种图鉴">
-    <div class="modal-sheet wide">
-      <div class="modal-header">
-        <div>
-          <h2><span class="btn-svg-slot" data-icon="trophy"></span> Steam 成就与物种纪录</h2>
-          <p class="modal-sub" id="ach-summary">已解锁 0 / 35 项成就</p>
-        </div>
-        <button type="button" class="icon-btn" id="btn-ach-close" aria-label="关闭">✕</button>
-      </div>
-      <div class="modal-scroll">
-        <h3 class="section-cap">8 大物种长度纪录</h3>
-        <div class="codex-mini-grid" id="ach-codex-grid"></div>
-        <h3 class="section-cap">35 项工坊成就</h3>
-        <div class="ach-grid" id="ach-grid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 第五幕大师毕业荣誉演出 ==================== -->
-  <div class="modal-backdrop hidden" id="overlay-graduation" role="dialog" aria-modal="true" aria-label="大师毕业荣誉档案">
-    <div class="modal-sheet medium grad-sheet">
-      <div class="grad-header">
-        <span class="grad-crown btn-svg-slot" data-icon="crown"></span>
-        <h2>水煮蛋肌 · 净颜工坊大宗师通关！</h2>
-        <p id="grad-master-title">「水煮蛋肌 · 微距净颜大宗师」</p>
-      </div>
-      <div class="grad-stats-grid" id="grad-stats-grid"></div>
-      <div class="grad-actions">
-        <button type="button" class="action-btn gold-btn" id="btn-grad-export">导出毕业荣誉证书 PNG</button>
-        <button type="button" class="action-btn primary" id="btn-grad-endless">开启无尽大师模式</button>
-        <button type="button" class="action-btn secondary" id="btn-grad-close">稍后再看</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 全脸细胞大焕新确认弹窗 ==================== -->
-  <div class="modal-backdrop hidden" id="modal-prestige" role="dialog" aria-modal="true" aria-label="全脸细胞大焕新">
-    <div class="modal-sheet compact">
-      <div class="modal-header">
-        <h2><span class="btn-svg-slot" data-icon="sparkle"></span> 开启全脸细胞大焕新？</h2>
-        <button type="button" class="icon-btn" id="btn-close-prestige" aria-label="关闭">✕</button>
-      </div>
-      <div class="modal-body">
-        <div id="ui-prestige-preview"></div>
-        <div class="modal-footer-actions">
-          <button type="button" class="action-btn secondary" id="btn-cancel-prestige">再玩一会儿</button>
-          <button type="button" class="action-btn gold-btn" id="btn-confirm-prestige">确认升维起飞</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 四路独立混音台 + 5 语本地化 + 设置与存档 ==================== -->
-  <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true" aria-label="音频混音台与设置">
-    <div class="modal-sheet medium">
-      <div class="modal-header">
-        <h2><span class="btn-svg-slot" data-icon="settings"></span> 混音台、无障碍模式、多语言与存档</h2>
-        <button type="button" class="icon-btn" id="btn-close-settings" aria-label="关闭">✕</button>
-      </div>
-      <div class="modal-scroll settings-body">
-        <div class="setting-block">
-          <h3><span class="btn-svg-slot" data-icon="mixer"></span> 四路独立 ASMR 混音台（含双耳左右空间定位）</h3>
-          <div class="mixer-grid">
-            <label class="mixer-row"><span>主音量</span><input type="range" id="vol-master" min="0" max="100" value="85" /><strong id="val-master">85%</strong></label>
-            <label class="mixer-row"><span>治愈 Lo-fi BGM</span><input type="range" id="vol-bgm" min="0" max="100" value="42" /><strong id="val-bgm">42%</strong></label>
-            <label class="mixer-row"><span>真实 Foley ASMR</span><input type="range" id="vol-sfx" min="0" max="100" value="92" /><strong id="val-sfx">92%</strong></label>
-            <label class="mixer-row"><span>界面木琴反馈</span><input type="range" id="vol-ui" min="0" max="100" value="65" /><strong id="val-ui">65%</strong></label>
-          </div>
-        </div>
-
-        <div class="setting-block">
-          <h3><span class="btn-svg-slot" data-icon="optics"></span> 视觉无障碍与整活皮肤（快捷键 V）</h3>
-          <div class="mode-selector" id="ui-visual-mode-cards"></div>
-        </div>
-
-        <div class="setting-block row-split">
-          <div>
-            <h3><span class="btn-svg-slot" data-icon="globe"></span> 界面语言（5 语本地化）</h3>
-            <p>支持 简中 / 繁中 / English / 日本語 / 한국어 即时切换</p>
-          </div>
-          <select id="select-lang" class="styled-select">
-            <option value="zh-CN">简体中文</option>
-            <option value="zh-TW">繁體中文</option>
-            <option value="en">English</option>
-            <option value="ja">日本語</option>
-            <option value="ko">한국어</option>
-          </select>
-        </div>
-
-        <div class="setting-block row-split">
-          <div>
-            <h3><span class="btn-svg-slot" data-icon="clock"></span> 速通计时器与全屏</h3>
-            <p>快捷键：1-6 器械 · Space 热敷 · Q 鼻贴 · E 首领 · T 星图 · M 陈列馆 · Z 诊区 · A 成就 · V 视觉模式</p>
-          </div>
-          <div class="inline-actions">
-            <button type="button" class="action-btn secondary" id="btn-toggle-speedrun">速通计时：关</button>
-            <button type="button" class="action-btn secondary" id="btn-toggle-fullscreen">切换全屏</button>
-          </div>
-        </div>
-
-        <div class="setting-block row-split">
-          <div>
-            <h3><span class="btn-svg-slot" data-icon="save"></span> 本地与 Steam Cloud 存档</h3>
-            <p>每 5 秒自动保存；支持复制 Base64 存档码跨设备导入或彻底重开。</p>
-          </div>
-          <div class="inline-actions">
-            <button type="button" class="action-btn secondary" id="btn-export-save">导出存档</button>
-            <button type="button" class="action-btn secondary" id="btn-import-save">导入存档</button>
-            <button type="button" class="action-btn danger-btn" id="btn-hard-reset">清空重玩</button>
-          </div>
-        </div>
-        <textarea class="save-textarea hidden" id="save-code-box" rows="3" placeholder="粘贴存档码后再次点击导入"></textarea>
-      </div>
-    </div>
-  </div>
-
-  <!-- 离线收益报告 -->
-  <div class="modal-backdrop hidden" id="modal-offline" role="dialog" aria-modal="true" aria-label="离线净肤报告">
-    <div class="modal-sheet compact">
-      <div class="modal-header">
-        <h2><span class="btn-svg-slot" data-icon="moon"></span> 离线自动净肤报告</h2>
-        <button type="button" class="icon-btn" id="btn-close-offline" aria-label="稍后领取">✕</button>
-      </div>
-      <div class="modal-body">
-        <p id="ui-offline-text">在你离开期间，实体机械军团持续为你净肤。</p>
-        <div class="offline-gain" id="ui-offline-gain">+0 清爽精华</div>
-        <button type="button" class="action-btn primary full-width" id="btn-claim-offline">收下净肤精华</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
-  <script type="module" src="./src/main.js"></script>
+	// 直接通过官方 engine.startGame 载入并初始化；移动端载入完毕后展示一键开诊浮层，确保 iOS Safari 在首次用户点击时 100% 解锁全部 ASMR 音轨！
+	engine.startGame({
+		onProgress: function (current, total) {
+			if (total > 0) {
+				const pct = Math.min(99, Math.max(4, Math.round((current / total) * 100)));
+				progFill.style.width = pct + '%';
+				progText.textContent = '正在载入 3D 器械与爵士原声... ' + pct + '%';
+			}
+		}
+	}).then(function () {
+		progFill.style.width = '100%';
+		if (isMobileTouch) {
+			progText.textContent = '载入完成！轻点下方按钮立即开诊';
+			btnEnter.style.display = 'block';
+			btnEnter.addEventListener('click', function () {
+				unlockIOSAudio();
+				hideSplash();
+			}, { once: true });
+		} else {
+			hideSplash();
+		}
+	}, showError);
+}());
+	</script>
 </body>
 </html>
+
