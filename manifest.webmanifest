@@ -1,7 +1,8 @@
 {
+  "id": "./",
   "name": "毛孔工坊 · PoreLab",
   "short_name": "毛孔工坊",
-  "description": "日系软陶微距 ASMR · 沉浸解压手工坊",
+  "description": "微距软陶护理手工坊",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,7 +14,7 @@
       "src": "./assets/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
