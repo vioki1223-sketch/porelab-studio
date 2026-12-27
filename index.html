@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <link rel="preload" as="fetch" href="./assets/index-d9c83b7634734b62.gz" crossorigin="anonymous">
+  <link rel="preload" as="fetch" href="./assets/index-1b1bb446da632d0c.gz" crossorigin="anonymous">
 
 <meta charset="UTF-8" />
 <meta
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="./assets/apple-touch-icon.png" />
 <title>毛孔工坊</title>
-<script type="module" crossorigin src="./assets/index-9M6C3lgK.js"></script>
+<script type="module" crossorigin src="./assets/index-DM4UHnml.js"></script>
 <link rel="stylesheet" crossorigin href="./assets/index-X8h2n15k.css">
 </head>
 <body>
@@ -48,7 +48,7 @@
 <div class="splash-progress-track">
 <div id="splash-bar-fill" class="splash-progress-fill"></div>
 </div>
-<p id="splash-status" class="splash-status">准备中...</p>
+<p id="splash-status" class="splash-status" role="status">准备中...</p>
 
 <button id="splash-start-btn" type="button" class="splash-start-btn" disabled>
             准备中...
@@ -64,5 +64,27 @@
 </div>
 </div>
 </div>
+<script>
+      // 入口脚本未下载时也可重试。弱网下保留正在传输的数据，让下载自然完成。
+      (() => {
+        const btn = document.getElementById('splash-start-btn');
+        const loading = btn.textContent;
+        const retry = text => {
+          if (btn.textContent !== loading) return;
+          document.getElementById('splash-status').textContent = text;
+          btn.disabled = false;
+          btn.textContent = '重新加载工坊';
+          btn.onclick = () => location.reload();
+        };
+        const failed = e => {
+          if (e.target instanceof HTMLScriptElement && e.target.type === 'module') retry('连接中断，请轻触重试');
+        };
+        window.addEventListener('error', failed, true);
+        setTimeout(() => {
+          window.removeEventListener('error', failed, true);
+          retry('加载较慢，可继续等待或重试');
+        }, 8000);
+      })();
+</script>
 </body>
 </html>
