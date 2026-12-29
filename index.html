@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <link rel="preload" as="fetch" href="./assets/index-c99d7ce07eec2aaf.gz" crossorigin="anonymous">
+  <link rel="preload" as="fetch" href="./assets/index-aebaf2c448c27293.gz" crossorigin="anonymous">
 
 <meta charset="UTF-8" />
 <meta
@@ -18,8 +18,8 @@
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="./assets/apple-touch-icon.png" />
 <title>毛孔工坊</title>
-<script type="module" crossorigin src="./assets/index-SNVzWzSX.js"></script>
-<link rel="stylesheet" crossorigin href="./assets/index-X8h2n15k.css">
+<script type="module" crossorigin src="./assets/index-Cy5igGnH.js"></script>
+<link rel="stylesheet" crossorigin href="./assets/index-DFxq4E4X.css">
 </head>
 <body>
 <div id="app">
@@ -31,36 +31,33 @@
 <div id="seal-toast" role="status" aria-live="polite"></div>
 <div id="modal-backdrop" class="modal-backdrop" hidden></div>
 
-<div id="splash-gate" class="splash-gate">
+<div id="splash-gate" class="splash-gate studio-preview">
 <div class="splash-card">
-<div class="splash-emblem-wrap">
-<img
-              class="splash-emblem"
-              src="./assets/studio_emblem.webp"
-              alt="毛孔工坊"
-              width="84"
-              height="84"
-            />
-</div>
 <h1 class="splash-title">毛孔工坊</h1>
 <p class="splash-sub">PoreLab</p>
 
 <div class="splash-progress-track">
 <div id="splash-bar-fill" class="splash-progress-fill"></div>
 </div>
-<p id="splash-status" class="splash-status" role="status">准备中...</p>
+<div class="splash-feature">
+<div class="splash-emblem-wrap" aria-hidden="true"><span></span><span></span><span></span></div>
+<p id="splash-status" class="splash-status" role="status">正在布置工作台…</p>
+</div>
 
 <button id="splash-start-btn" type="button" class="splash-start-btn" disabled>
-            准备中...
+            开门营业
 </button>
 
 <p class="splash-tip splash-tip-touch">
-<span data-first-gesture hidden>单指按住，冒头后轻推 · </span>双指捏合缩放<br />
-            iPhone 如无声请检查机身静音键
+<span data-first-gesture hidden>单指按住一颗 · </span>双指捏合缩放
 </p>
 <p class="splash-tip splash-tip-desktop">
-<span data-first-gesture hidden>按住一颗，冒头后轻推 · </span>滚轮缩放 · 1–6 切器械
+<span data-first-gesture hidden>按住一颗 · </span>滚轮缩放 · 1–6 切器械
 </p>
+<div class="studio-options" hidden>
+<button type="button" data-studio-settings disabled>游戏设置</button>
+<button type="button" data-studio-exit disabled>退出游戏</button>
+</div>
 </div>
 </div>
 </div>
@@ -68,9 +65,27 @@
       // 入口脚本未下载时也可重试。弱网下保留正在传输的数据，让下载自然完成。
       (() => {
         const btn = document.getElementById('splash-start-btn');
-        const loading = btn.textContent;
+        const options = document.querySelector('.studio-options');
+        if (window.poreLabDesktop) options.hidden = false;
+        else options.remove();
+        // 封面独立下载，不等待图片就能开门。Windows 有独立原画。
+        if (!window.poreLabDesktop) {
+          const gate = document.getElementById('splash-gate');
+          gate.classList.add('web-cover');
+          const room = document.createElement('div');
+          room.className = 'studio-room';
+          room.setAttribute('aria-hidden', 'true');
+          const art = new Image();
+          art.alt = '';
+          art.decoding = 'async';
+          art.fetchPriority = 'low';
+          art.onload = () => art.classList.add('is-ready');
+          art.src = './assets/welcome.webp';
+          room.append(art);
+          gate.prepend(room);
+        }
         const retry = text => {
-          if (btn.textContent !== loading) return;
+          if (!btn.disabled) return;
           document.getElementById('splash-status').textContent = text;
           btn.disabled = false;
           btn.textContent = '重新加载工坊';
